@@ -1,0 +1,41 @@
+package com.microlearn.order_service.service;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+
+import com.microlearn.order_service.dto.OrderLineItemDto;
+import com.microlearn.order_service.dto.OrderRequest;
+import com.microlearn.order_service.model.Order;
+import com.microlearn.order_service.model.OrderLineItem;
+import com.microlearn.order_service.repository.OrderRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class OrderServiceImpl implements OrderService{
+
+	private final OrderRepository orderRepository;
+	
+	@Override
+	public void placeOrder(OrderRequest orderRequest) {
+		Order order = new Order();
+		order.setOrderNumber(UUID.randomUUID().toString());
+		List<OrderLineItem> orderLineItems = orderRequest.getOrderLineItemDtoList()
+		.stream().map(this::mapToDto).toList();
+		order.setOrderLineItem(orderLineItems);
+		
+		orderRepository.save(order);
+	}
+	
+	private OrderLineItem mapToDto(OrderLineItemDto orderLineItemDto) {
+		OrderLineItem orderLineItem = new OrderLineItem();
+		orderLineItem.setPrice(orderLineItemDto.getPrice());
+		orderLineItem.setQuantity(orderLineItemDto.getQuantity());
+		orderLineItem.setSkuCode(orderLineItemDto.getSkuCode());
+		return orderLineItem;
+	}
+
+}
